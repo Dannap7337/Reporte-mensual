@@ -187,14 +187,27 @@ if df is not None:
         st.title(f"📈 Resumen Anual {selected_year}")
         df_anual = df[df['FIN'].dt.year == selected_year].copy()
         if not df_anual.empty:
-            total = len(df_anual); tiempo = len(df_anual[df_anual['DIAS'] <= 7])
-            c1, c2 = st.columns(2)
+            total = len(df_anual)
+            tiempo = len(df_anual[df_anual['DIAS'] <= 7])
+            
+            # Calcular promedio mensual según los meses con actividad
+            meses_activos = df_anual['FIN'].dt.month.nunique()
+            promedio_mensual = total / meses_activos if meses_activos > 0 else 0
+            
+            # Cambiamos a 3 columnas para mostrar la nueva métrica
+            c1, c2, c3 = st.columns(3)
             c1.metric(f"Total Tickets {selected_year}", total)
-            c2.metric("Eficiencia Anual Promedio", f"{(tiempo/total*100):.1f}%")
+            c2.metric("Promedio Tickets / Mes", f"{promedio_mensual:.1f}")
+            c3.metric("Eficiencia Anual Promedio", f"{(tiempo/total*100):.1f}%")
             
             df_anual['Cumple'] = df_anual['DIAS'].apply(lambda x: 1 if x <= 7 else 0)
             tendencia = df_anual.groupby(df_anual['FIN'].dt.month)['Cumple'].mean() * 100
-            fig_line = px.line(x=[meses_map[m] for m in tendencia.index if m in meses_map], y=tendencia.values, markers=True)
+            fig_line = px.line(
+                x=[meses_map[m] for m in tendencia.index if m in meses_map], 
+                y=tendencia.values, 
+                markers=True,
+                labels={'x': 'Mes', 'y': '% Eficiencia'}
+            )
             st.plotly_chart(fig_line, use_container_width=True)
             
             # MOSTRAR TABLA LIMPIA (Sin estilos de colores)
