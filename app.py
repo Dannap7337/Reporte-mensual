@@ -183,6 +183,7 @@ if df is not None:
             if link: st.markdown(f'<center><a href="{link}" target="_blank" style="text-decoration:none; border:2px solid #4472C4; padding:10px; border-radius:8px; color:#4472C4; font-weight:bold;">🔗 Ver Línea de Tiempo</a></center>', unsafe_allow_html=True)
 
     # --- PÁGINA 4: RESUMEN ANUAL ---
+    # --- PÁGINA 4: RESUMEN ANUAL ---
     elif pagina == "4. Resumen Anual":
         st.title(f"📈 Resumen Anual {selected_year}")
         df_anual = df[df['FIN'].dt.year == selected_year].copy()
@@ -194,11 +195,16 @@ if df is not None:
             meses_activos = df_anual['FIN'].dt.month.nunique()
             promedio_mensual = total / meses_activos if meses_activos > 0 else 0
             
-            # Cambiamos a 3 columnas para mostrar la nueva métrica
-            c1, c2, c3 = st.columns(3)
+            # Calcular promedio de días hábiles de resolución
+            promedio_dias = df_anual['DIAS'].mean()
+            promedio_dias = promedio_dias if pd.notnull(promedio_dias) else 0
+            
+            # Cambiamos a 4 columnas para mostrar la nueva métrica
+            c1, c2, c3, c4 = st.columns(4)
             c1.metric(f"Total Tickets {selected_year}", total)
             c2.metric("Promedio Tickets / Mes", f"{promedio_mensual:.1f}")
             c3.metric("Eficiencia Anual Promedio", f"{(tiempo/total*100):.1f}%")
+            c4.metric("Promedio Días Resolución", f"{promedio_dias:.1f} días")
             
             df_anual['Cumple'] = df_anual['DIAS'].apply(lambda x: 1 if x <= 7 else 0)
             tendencia = df_anual.groupby(df_anual['FIN'].dt.month)['Cumple'].mean() * 100
@@ -215,7 +221,7 @@ if df is not None:
                 st.dataframe(df_anual, use_container_width=True)
         else:
             st.info(f"Sin datos cerrados para {selected_year}.")
-
+            
     # --- PÁGINA 5: ESCALADOS ---
   #  elif pagina == "5. Escalados":
    #     st.title("🚀 Escalados (Histórico Total)")
