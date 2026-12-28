@@ -233,12 +233,17 @@ if df is not None:
         ].sort_values(by='DIAS', ascending=False).head(10)
 
         if not df_top_3m.empty:
-            cols_preferidas = [c for c in ['ID', 'FOLIO', 'TICKET', 'INICIO', 'FIN', 'DIAS', 'RANGO', 'Generacion_Excel'] if c in df_top_3m.columns]
-            st.dataframe(
-                df_top_3m[cols_preferidas] if cols_preferidas else df_top_3m,
-                use_container_width=True,
-                hide_index=True
-            )
+                palabras_clave = ('ticket', 'folio', 'id', 'asunto', 'desc', 'titulo', 'título', 'clave', 'caso', 'detalle', 'summary', 'subject')
+                cols_ident = [c for c in df_top_3m.columns if any(p in limpiar_texto(c) for p in palabras_clave)]
+                cols_metricas = [c for c in ['INICIO', 'FIN', 'DIAS', 'RANGO', 'Generacion_Excel'] if c in df_top_3m.columns]
+                cols_resto = [c for c in df_top_3m.columns if c not in cols_ident + cols_metricas]
+
+                orden_cols = cols_ident + cols_metricas + cols_resto
+                st.dataframe(
+                    df_top_3m[orden_cols],
+                    use_container_width=True,
+                    hide_index=True
+                )
         else:
             st.info("No hay tickets cerrados en los últimos 3 meses con días calculados.")
             
