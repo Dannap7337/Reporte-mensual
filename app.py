@@ -221,6 +221,27 @@ if df is not None:
                 st.dataframe(df_anual, use_container_width=True)
         else:
             st.info(f"Sin datos cerrados para {selected_year}.")
+        # --- TEMPORAL: TOP 10 MÁS LENTOS (ÚLTIMOS 3 MESES INCLUYENDO MES ACTUAL) ---
+            st.subheader("⏱️ Top 10 tickets con más días de resolución (últimos 3 meses)")
+            inicio_ventana = (ahora.to_period('M') - 2).to_timestamp()
+            fin_ventana = ahora.to_period('M').end_time
+
+            df_top_3m = df[
+                df['FIN'].notna() &
+                (df['FIN'] >= inicio_ventana) &
+                (df['FIN'] <= fin_ventana) &
+                df['DIAS'].notna()
+            ].sort_values(by='DIAS', ascending=False).head(10)
+
+            if not df_top_3m.empty:
+                cols_preferidas = [c for c in ['ID', 'FOLIO', 'TICKET', 'INICIO', 'FIN', 'DIAS', 'RANGO', 'Generacion_Excel'] if c in df_top_3m.columns]
+                st.dataframe(
+                    df_top_3m[cols_preferidas] if cols_preferidas else df_top_3m,
+                    use_container_width=True,
+                    hide_index=True
+                )
+            else:
+                st.info("No hay tickets cerrados en los últimos 3 meses con días calculados.")
             
     # --- PÁGINA 5: ESCALADOS ---
   #  elif pagina == "5. Escalados":
