@@ -219,34 +219,7 @@ if df is not None:
             with st.expander("Ver Todos los Tickets del Año"):
                 st.dataframe(df_anual, use_container_width=True)
         else:
-            st.info(f"Sin datos cerrados para {selected_year}.")
-        # --- TEMPORAL: TOP 10 MÁS LENTOS (ÚLTIMOS 3 MESES INCLUYENDO MES ACTUAL) ---
-        st.subheader("⏱️ Top 10 tickets con más días de resolución (últimos 3 meses)")
-        inicio_ventana = (ahora.to_period('M') - 2).to_timestamp()
-        fin_ventana = ahora.to_period('M').end_time
-
-        df_top_3m = df[
-            df['FIN'].notna() &
-            (df['FIN'] >= inicio_ventana) &
-            (df['FIN'] <= fin_ventana) &
-            df['DIAS'].notna()
-        ].sort_values(by='DIAS', ascending=False).head(10)
-
-        if not df_top_3m.empty:
-                palabras_clave = ('ticket', 'folio', 'id', 'asunto', 'desc', 'titulo', 'título', 'clave', 'caso', 'detalle', 'summary', 'subject')
-                cols_ident = [c for c in df_top_3m.columns if any(p in limpiar_texto(c) for p in palabras_clave)]
-                cols_metricas = [c for c in ['INICIO', 'FIN', 'DIAS', 'RANGO', 'Generacion_Excel'] if c in df_top_3m.columns]
-                cols_resto = [c for c in df_top_3m.columns if c not in cols_ident + cols_metricas]
-
-                orden_cols = cols_ident + cols_metricas + cols_resto
-                st.dataframe(
-                    df_top_3m[orden_cols],
-                    use_container_width=True,
-                    hide_index=True
-                )
-        else:
-            st.info("No hay tickets cerrados en los últimos 3 meses con días calculados.")
-            
+            st.info(f"Sin datos cerrados para {selected_year}.")            
     # --- PÁGINA 5: ESCALADOS ---
   #  elif pagina == "5. Escalados":
    #     st.title("🚀 Escalados (Histórico Total)")
